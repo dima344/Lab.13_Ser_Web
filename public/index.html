@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Менеджер Задач</title>
+</head>
+<body>
+    <h1>Всі Задачі</h1>
+    
+    <div style="margin-bottom: 20px;">
+        <a href="/login.html">Увійти</a> | 
+        <a href="/register.html">Реєстрація</a> | 
+        <a href="/create.html"><b>+ Додати задачу</b></a>
+        <button id="logoutBtn" style="margin-left: 20px;">Вийти</button>
+    </div>
+
+    <ul id="taskList"></ul>
+
+    <script>
+        async function loadTasks() {
+            const response = await fetch('/api/tasks');
+            const data = await response.json();
+            
+            const list = document.getElementById('taskList');
+            
+            if (data.data && data.data.length > 0) {
+                list.innerHTML = data.data.map(task => 
+                    `<li><b>${task.title}</b> <br> <i>${task.description || 'Немає опису'}</i></li><br>`
+                ).join('');
+            } else {
+                list.innerHTML = '<li>Задач поки немає</li>';
+            }
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('token');
+            alert('Ви вийшли з системи');
+            window.location.href = '/login.html';
+        });
+
+        loadTasks();
+    </script>
+</body>
+</html>

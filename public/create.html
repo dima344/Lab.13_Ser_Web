@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Створити задачу</title>
+</head>
+<body>
+    <h1>Додати нову задачу</h1>
+    <a href="/index.html">← Назад до списку</a><br><br>
+
+    <form id="createForm">
+        <input type="text" id="title" placeholder="Назва задачі" required><br><br>
+        <textarea id="description" placeholder="Опис задачі"></textarea><br><br>
+        <button type="submit">Додати</button>
+    </form>
+    <p id="message" style="color: red;"></p>
+
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) {
+            alert('Спершу увійдіть у систему!');
+            window.location.href = '/login.html';
+        }
+
+        document.getElementById('createForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const body = {
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value
+            };
+
+            const response = await fetch('/api/tasks', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}` 
+                },
+                body: JSON.stringify(body)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                document.getElementById('message').textContent = data.message;
+                return;
+            }
+
+            document.getElementById('message').style.color = 'green';
+            document.getElementById('message').textContent = 'Задачу успішно створено!';
+            setTimeout(() => window.location.href = '/index.html', 1000);
+        });
+    </script>
+</body>
+</html>
